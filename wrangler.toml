@@ -1,0 +1,12 @@
+name = "revista"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "revista-db"
+database_id = "REEMPLAZAR_CON_ID_DE_D1"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "revista-archivos"
