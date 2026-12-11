@@ -6,6 +6,7 @@ import * as author from './author.js';
 import * as reviewer from './reviewer.js';
 import * as editor from './editor.js';
 import * as markup from './markup.js';
+import { ensureSchema } from './schema.js';
 
 const routes = [
   ['GET', '/', pub.home],
@@ -72,6 +73,7 @@ export default {
     const url = new URL(request.url);
     const ctx = { env, request, url, db: env.DB, params: {} };
     try {
+      await ensureSchema(env.DB);
       ctx.settings = await getSettings(env.DB);
       ctx.user = await currentUser(env.DB, request);
 

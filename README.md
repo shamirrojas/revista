@@ -55,17 +55,15 @@ Nota: Elaboración propia.
 
 ## Instalación y despliegue
 
-El despliegue sale de GitHub. Cada `push` a `main` corre las pruebas y, si pasan, publica el Worker con GitHub Actions (`.github/workflows/deploy.yml`). El script `scripts/deploy.sh` crea la base D1 `revista-db` y el bucket R2 `revista-archivos` si no existen, escribe el ID de la base en `wrangler.toml`, aplica `schema.sql` (es idempotente) y ejecuta `wrangler deploy`.
+El Worker se despliega con **Cloudflare Workers Builds**: el repositorio está conectado al Worker `revista` y cada push a `main` ejecuta `npx wrangler deploy`.
 
-Configuración única:
+- `wrangler.toml` no lleva `database_id`. En el primer despliegue Wrangler crea la base D1 `revista-db` y el bucket R2 `revista-archivos` y los deja vinculados al Worker para los despliegues siguientes (aprovisionamiento automático, Wrangler 4.45 o superior).
+- Las tablas se crean solas: en la primera petición el Worker revisa si existe la tabla `settings` y, si no, ejecuta `schema.sql`. No hace falta correr comandos de D1.
+- GitHub Actions (`.github/workflows/tests.yml`) solo corre las pruebas.
 
-1. En Cloudflare, activa R2 una vez (menú R2 > Comenzar). Es gratis hasta 10 GB.
-2. Crea un token en *My Profile > API Tokens > Create Token* con la plantilla **Edit Cloudflare Workers** y agrega el permiso **Account > D1 > Edit**. Limítalo a tu cuenta.
-3. Copia tu *Account ID* (aparece en la página de Workers & Pages, a la derecha).
-4. En GitHub, en *Settings > Secrets and variables > Actions*, crea dos secretos: `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`.
-5. En la pestaña *Actions*, abre "Probar y desplegar en Cloudflare" y pulsa *Run workflow* (o haz cualquier push a `main`).
+Después del primer despliegue, entra a `/registro` y crea tu cuenta: la primera será la administradora. Luego configura nombre, ISSN, prefijo DOI, licencia y directrices en **Editorial > Ajustes de la revista**. Para usar un dominio propio, agrégalo en el Worker (*Settings > Domains & Routes*).
 
-La URL queda como `https://revista.<tu-subdominio>.workers.dev`. Entra a `/registro` y crea tu cuenta: la primera será la administradora. Luego configura nombre, ISSN, prefijo DOI, licencia y directrices en **Editorial > Ajustes de la revista**. Para usar un dominio propio, agrégalo en el Worker (*Settings > Domains & Routes*).
+Si un cambio futuro agrega columnas o tablas, se aplicará con un archivo de migración en `migrations/` y `wrangler d1 migrations apply`.
 
 Desarrollo local:
 
